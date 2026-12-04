@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DF Tactical — Guía de Dead Frontier Online</title>
+  <style>
+    :root {
+      --bg: #0E1012;
+      --surface: #15191D;
+      --card: #1C2228;
+      --elevated: #242B33;
+      --border: #323B46;
+      --amber: #FF6B1A;
+      --amber-dim: rgba(255, 107, 26, 0.16);
+      --green: #34D399;
+      --crimson: #EF4444;
+      --gold: #FBBF24;
+      --text: #EAE6DF;
+      --muted: #9CA3AF;
+      --z-green: #22C55E;
+      --z-yellow: #EAB308;
+      --z-orange: #F97316;
+      --z-red: #DC2626;
+      --z-black: #991B1B;
+      --z-waste: #A855F7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(21, 25, 29, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--amber-dim); border: 1.5px solid var(--amber);
+      display: grid; place-items: center; font-weight: 800; color: var(--amber);
+      font-family: var(--mono); font-size: 13px;
+    }
+    h1 { font-size: 17px; letter-spacing: 0.8px; text-transform: uppercase; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      text-transform: uppercase; border: 1px solid currentColor;
+      background: rgba(255,255,255,0.06);
+      white-space: nowrap;
+    }
+    main {
+      width: 100%; max-width: 860px; margin: 0 auto;
+      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .hero {
+      border-radius: 16px; padding: 18px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255,107,26,0.28), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(52,211,153,0.14), transparent 45%),
+        linear-gradient(135deg, #161B20, #0F1215);
+      border: 1px solid var(--border);
+    }
+    .hero h2 { font-size: 22px; margin: 8px 0 4px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--amber); color: #140900; border-color: var(--amber); }
+    .btn {
+      background: var(--amber); color: #140900; border: none;
+      border-radius: 9px; padding: 9px 14px; font-weight: 700;
+      font-size: 13px; cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn.danger { background: rgba(239,68,68,0.16); color: var(--crimson); border: 1px solid var(--crimson); }
+    input, select, textarea {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 12px; font-size: 13px; font-family: var(--sans);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+    .stat {
+      background: var(--surface); border: 1px solid rgba(50,59,70,0.6);
+      border-radius: 8px; padding: 7px 9px;
+    }
+    .stat label { display: block; font-size: 10px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; }
+    .stat span { font-size: 13px; font-weight: 700; font-family: var(--mono); }
+    .bar-track {
+      height: 9px; background: var(--surface); border-radius: 5px; overflow: hidden; margin-top: 4px;
+    }
+    .bar-fill { height: 100%; border-radius: 5px; transition: width 0.25s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid rgba(50,59,70,0.6); text-align: left; }
+    th { color: var(--muted); font-size: 11px; }
+    td.mono { font-family: var(--mono); }
+    .grid-wrap { overflow-x: auto; }
+    #bossCanvas {
+      width: 100%; aspect-ratio: 21 / 17; display: block;
+      border-radius: 8px; border: 1px solid var(--border); cursor: crosshair;
+      background: #101316;
+    }
+    .notice {
+      font-size: 12px; color: var(--muted);
+      background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.35);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .step-item {
+      display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; cursor: pointer;
+    }
+    .step-item input { width: auto; margin-top: 3px; accent-color: var(--green); }
+    nav.bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--amber); }
+    .hidden { display: none !important; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--elevated); border: 1px solid var(--amber); color: var(--text);
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 50;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">DF</div>
+      <div>
+        <h1>DF Tactical</h1>
+        <div class="sub">Versión web portable · Dead Frontier Online</div>
+      </div>
+    </div>
+    <span class="badge" id="hdrTimer" style="color:var(--amber)">--:-- UTC</span>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <nav class="bottom">
+    <button data-tab="guides" class="active"><span>📖</span>Guía</button>
+    <button data-tab="market"><span>📊</span>Mercado</button>
+    <button data-tab="bossmap"><span>🗺️</span>BossMap</button>
+    <button data-tab="community"><span>💬</span>Comunidad</button>
+    <button data-tab="profile"><span>🏆</span>Perfil</button>
+  </nav>
+
+  <script>
+    const ZONE_COLORS = {
+      green: '#22C55E', yellow: '#EAB308', orange: '#F97316',
+      red: '#DC2626', black: '#991B1B', wasteland: '#A855F7'
+    };
+    const ZONE_LABELS = {
+      green: 'VERDE', yellow: 'AMARILLA', orange: 'NARANJA',
+      red: 'ROJA', black: 'NEGRA (EZ)', wasteland: 'WASTELAND'
+    };
+    const OUTPOSTS = [
+      { name: "Nastya's Holdout", tier: 'green', x: 3, y: 3, lvl: 'Lv 1-20', route: 'Sal 2 bloques al Este para misiones iniciales.' },
+      { name: "Dogg's Stockade", tier: 'yellow', x: 6, y: 5, lvl: 'Lv 15-40', route: 'Avenida SE hacia Precinct 13 evitando callejones.' },
+      { name: 'Precinct 13', tier: 'orange', x: 9, y: 7, lvl: 'Lv 35-70', route: 'Edificios policiales al Norte para munición .308 / 12G.' },
+      { name: 'Fort Pastor', tier: 'red', x: 12, y: 9, lvl: 'Lv 60-110', route: 'Ruta a Secronom: 3E -> 2S por acera amplia.' },
+      { name: 'Secronom Bunker', tier: 'black', x: 15, y: 12, lvl: 'Lv 100-325', route: 'Barre el cuadrante SE en espiral de 2x2 cada hora.' },
+      { name: 'Camp Valcrest', tier: 'wasteland', x: 18, y: 14, lvl: 'Lv 220-415', route: 'Cruza en escuadrón con boosts de velocidad.' }
+    ];
+    const BOSSES = [
+      { id: 'mother', name: 'Mother', tier: 'yellow', hp: 2400, fhp: 4800, exp: 12500, dmg: '18-32', spd: 'Lenta', tip: 'Limpia primero las crías y rodéala en círculos amplios.' },
+      { id: 'spider', name: 'Giant Spider', tier: 'orange', hp: 4200, fhp: 8400, exp: 24000, dmg: '28-46', spd: 'Muy rápida', tip: 'Usa alto knockback (AA-12 / MG) y evita autos cerrados.' },
+      { id: 'titan', name: 'Titan', tier: 'red', hp: 8500, fhp: 17000, exp: 48000, dmg: '48-75', spd: 'Media-Alta', tip: 'Corre en diagonal al rugido y castiga tras su golpe.' },
+      { id: 'wraith', name: 'Wraith', tier: 'red', hp: 6800, fhp: 13600, exp: 58000, dmg: '52-80', spd: 'Extrema', tip: 'Vigila la distorsión del asfalto; sprints cortos a 90°.' },
+      { id: 'btitan', name: 'Black Titan', tier: 'black', hp: 18000, fhp: 36000, exp: 115000, dmg: '78-115', spd: 'Rápida', tip: 'Despeja la calle con explosivos y kitea en 4 esquinas.' },
+      { id: 'ctitan', name: 'Charred Titan', tier: 'black', hp: 26000, fhp: 48000, exp: 165000, dmg: '95-140', spd: 'Muy rápida', tip: 'Armadura al 100% y mínimo 4 medkits pesados.' },
+      { id: 'dhound', name: 'Devil Hound', tier: 'wasteland', hp: 22000, fhp: 42000, exp: 180000, dmg: '105-150', spd: 'Letal', tip: 'Implantes de velocidad y cercas para cortar su salto.' },
+      { id: 'brawler', name: 'Brawler', tier: 'wasteland', hp: 34000, fhp: 64000, exp: 240000, dmg: '125-180', spd: 'Rápida', tip: 'Escuadrón de 3+: uno kitea perímetro, resto fuego continuo.' }
+    ];
+    const WEAPONS = [
+      { id: 'wraith', name: 'Wraith Cannon', cls: 'MG', prof: 120, dps: 1140, dph: 57, crit: '40%', rof: '20/s', kb: 'Alto', aggro: 'Muy Alto', ammo: '12.7mm', price: 42000000 },
+      { id: 'gau19', name: 'GAU-19', cls: 'MG', prof: 120, dps: 920, dph: 38.5, crit: '22%', rof: '24/s', kb: 'Muy Alto', aggro: 'Extremo', ammo: '12.7mm', price: 16500000 },
+      { id: 'immolator', name: 'Immolator', cls: 'Explosivo', prof: 120, dps: 1280, dph: 320, crit: 'Área', rof: '4/s', kb: 'Masivo', aggro: 'Extremo', ammo: 'Granadas', price: 68000000 },
+      { id: 'scar9000', name: 'SCAR 9000', cls: 'Rifle', prof: 110, dps: 510, dph: 255, crit: '80%', rof: '2/s', kb: 'Medio', aggro: 'Moderado', ammo: '12.7mm', price: 5400000 },
+      { id: 'dawn', name: 'Dawn Enforcer', cls: 'Pistola', prof: 120, dps: 680, dph: 170, crit: '80%', rof: '4/s', kb: 'Medio-Alto', aggro: 'Bajo', ammo: '.50 AE', price: 29000000 },
+      { id: 'bioreactive', name: 'Bio Reactive', cls: 'Escopeta', prof: 120, dps: 980, dph: 245, crit: '55%', rof: '4/s', kb: 'Muy Alto', aggro: 'Alto', ammo: '10 Gauge', price: 49000000 },
+      { id: 'aa12', name: 'AA-12', cls: 'Escopeta', prof: 100, dps: 590, dph: 147.5, crit: '35%', rof: '4/s', kb: 'Alto', aggro: 'Alto', ammo: '12 Gauge', price: 1850000 },
+      { id: 'uziel', name: 'Uziel 14mm', cls: 'SMG', prof: 110, dps: 710, dph: 44.3, crit: '30%', rof: '16/s', kb: 'Medio-Alto', aggro: 'Alto', ammo: '14mm', price: 8900000 },
+      { id: 'xdusk', name: 'X-Dusk Launcher', cls: 'Explosivo', prof: 120, dps: 840, dph: 280, crit: 'Área', rof: '3/s', kb: 'Masivo', aggro: 'Extremo', ammo: 'Heavy Gren.', price: 14200000 },
+      { id: 'grim', name: 'Grim Reaper', cls: 'Motosierra', prof: 110, dps: 760, dph: 38, crit: '50%', rof: '20/s', kb: 'Medio', aggro: 'Bajo', ammo: 'Ninguna', price: 11500000 },
+      { id: 'tatakau', name: 'Tatakau', cls: 'Melee', prof: 120, dps: 480, dph: 192, crit: '80%', rof: '2.5/s', kb: 'Bajo-Medio', aggro: 'Silencioso', ammo: 'Ninguna', price: 7400000 }
+    ];
+    const MISSIONS = [
+      {
+        id: 'dr_black', title: 'Investigación del Dr. Black', outpost: 'Secronom Bunker', diff: 'Difícil', reward: '+85k EXP · $120k',
+        steps: [
+          'Acepta la misión en Secronom Bunker y repara tu armadura al 100%.',
+          'Ve al hospital (3E, 2S) pegado a los bordes de la calle.',
+          'Limpia el vestíbulo con arma silenciosa para no despertar horda.',
+          'Recoge las 3 muestras brillantes en el ala norte.',
+          'Sal en diagonal y entrega al Dr. Black.'
+        ]
+      },
+      {
+        id: 'sec_exterm', title: 'Exterminio en Sector SE', outpost: 'Secronom Bunker', diff: 'Extrema', reward: '+140k EXP · $185k',
+        steps: [
+          'Mantén hambre en Nourished (+EXP).',
+          'Equipa MG pesada + 4,000 balas y boosts de sprint.',
+          'Agrupa la oleada en la intersección central.',
+          'Kitea en forma de 8 eliminando primero corredores y vómitos.'
+        ]
+      },
+      {
+        id: 'waste_relay', title: 'Antena de las Wastelands', outpost: 'Camp Valcrest', diff: 'Muy Extrema', reward: '+260k EXP · $310k',
+        steps: [
+          'Activa implantes de agilidad/velocidad y medkits instantáneos.',
+          'Cruza el perímetro este evitando atraer dos Devil Hounds juntos.',
+          'Activa las 3 cajas de energía rodeando la valla en sentido horario.',
+          'Regresa a Camp Valcrest guardando 30% de stamina.'
+        ]
+      }
+    ];
+    const LEVELING = [
+      { rng: 'Lv 1 - 35', op: "Nastya's → Dogg's", exp: '40k-120k/h', tip: 'Sube Agilidad a 75 rápido y haz todos los Outpost Attacks.' },
+      { rng: 'Lv 35 - 75', op: 'Precinct 13 → Fort Pastor', exp: '180k-450k/h', tip: 'AA-12 / Street Dog 99 + cacería horaria de Mothers y Spiders.' },
+      { rng: 'Lv 75 - 150', op: 'Secronom Bunker', exp: '750k-1.8M/h', tip: 'GAU-19 + X-Dusk Launcher, misiones diarias y ciclos SE.' },
+      { rng: 'Lv 150 - 325', op: 'Secronom / Death Row', exp: '2.2M-5.5M/h', tip: 'Flaming Black Titans y guarda boosts para Doble EXP.' },
+      { rng: 'Lv 325 - 415', op: 'Camp Valcrest / Raven Ridge', exp: '6M-14M+/h', tip: 'Escuadrón fijo e implantes endgame.' }
+    ];
+    const ACHIEVEMENTS = [
+      { id: 'boss_scout', title: 'Informante del BossMap', desc: 'Reporta un jefe en el ciclo horario actual.', xp: 200 },
+      { id: 'analyst', title: 'Analista Balístico', desc: 'Compara armas en el comparador de daño.', xp: 150 },
+      { id: 'broker', title: 'Corredor de Secronom', desc: 'Publica un precio en el mercado.', xp: 200 },
+      { id: 'voice', title: 'Voz de la Radio', desc: 'Envía un mensaje en el chat.', xp: 150 },
+      { id: 'sentinel', title: 'Centinela de Alerta', desc: 'Publica una alerta táctica.', xp: 250 },
+      { id: 'mission', title: 'Veterano de Misiones', desc: 'Completa todos los pasos de una misión.', xp: 300 },
+      { id: 'profile', title: 'Identidad Verificada', desc: 'Guarda tu ficha de personaje.', xp: 200 },
+      { id: 'bt_slayer', title: 'Cazador de Black Titan', desc: 'Hito personal in-game.', xp: 400, manual: true }
+    ];
+
+    const store = {
+      get: (k, def) => { try { return JSON.parse(localStorage.getItem('dft_' + k)) ?? def; } catch { return def; } },
+      set: (k, v) => localStorage.setItem('dft_' + k, JSON.stringify(v))
+    };
+
+    const state = {
+      tab: 'guides',
+      guideSub: 'bosses',
+      search: '',
+      compared: ['wraith', 'gau19', 'bioreactive'],
+      marketMode: 'compare',
+      selectedCell: { x: 15, y: 12 },
+      chatChannel: 'general',
+      commMode: 'chat',
+      missions: store.get('missions', {}),
+      spawns: store.get('spawns', []),
+      marketReports: store.get('market', []),
+      messages: store.get('chat', []),
+      alerts: store.get('alerts', []),
+      unlocked: store.get('ach', {}),
+      myChar: store.get('char', null),
+      lookupRes: null
+    };
+
+    const fmtCash = n => n >= 1e9 ? (n/1e9).toFixed(2)+'B' : n >= 1e6 ? (n/1e6).toFixed(2)+'M' : Number(n).toLocaleString('es');
+    function getCycle() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const key = `${now.getUTCFullYear()}-${pad(now.getUTCMonth()+1)}-${pad(now.getUTCDate())}-${pad(now.getUTCHours())}`;
+      const secs = now.getUTCMinutes() * 60 + now.getUTCSeconds();
+      const rem = 3600 - secs;
+      return { key, hour: `${pad(now.getUTCHours())}:00 UTC`, remText: `${pad(Math.floor(rem/60))}:${pad(rem%60)}`, pct: (secs/3600)*100 };
+    }
+    function zoneAt(x, y) {
+      const d = x + y;
+      if (x >= 18 || (x >= 17 && y >= 13)) return 'wasteland';
+      if (d >= 24) return 'black';
+      if (d >= 18) return 'red';
+      if (d >= 13) return 'orange';
+      if (d >= 8) return 'yellow';
+      return 'green';
+    }
+    function nearestOp(x, y) {
+      return OUTPOSTS.reduce((a, b) => ((a.x-x)**2+(a.y-y)**2 < (b.x-x)**2+(b.y-y)**2 ? a : b));
+    }
+    function relDir(op, x, y) {
+      const dx = x - op.x, dy = y - op.y, p = [];
+      if (dx > 0) p.push(dx + 'E'); if (dx < 0) p.push((-dx) + 'O');
+      if (dy > 0) p.push(dy + 'S'); if (dy < 0) p.push((-dy) + 'N');
+      return `${p.length ? p.join(' ') : 'Perímetro'} desde ${op.name.split(' ')[0]}`;
+    }
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+    function unlock(id) {
+      if (state.unlocked[id]) return;
+      const def = ACHIEVEMENTS.find(a => a.id === id);
+      if (!def) return;
+      state.unlocked[id] = true;
+      store.set('ach', state.unlocked);
+      toast(`🏆 Logro desbloqueado: ${def.title} (+${def.xp} XP)`);
+    }
+
+    function renderGuides(el) {
+      const cyc = getCycle();
+      const activeCount = state.spawns.filter(s => s.cycle === cyc.key && s.status === 'alive').length;
+      const q = state.search.toLowerCase();
+      let body = '';
+      if (state.guideSub === 'bosses') {
+        body = BOSSES.filter(b => b.name.toLowerCase().includes(q) || ZONE_LABELS[b.tier].toLowerCase().includes(q)).map(b => `
+          <div class="card" style="border-color:${ZONE_COLORS[b.tier]}77">
+            <div class="row">
+              <strong>${b.name}</strong>
+              <span class="badge" style="color:${ZONE_COLORS[b.tier]}">${ZONE_LABELS[b.tier]}</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat"><label>HP Normal</label><span>${b.hp.toLocaleString()}</span></div>
+              <div class="stat"><label>HP Flaming</label><span style="color:var(--crimson)">${b.fhp.toLocaleString()}</span></div>
+              <div class="stat"><label>EXP</label><span style="color:var(--green)">+${fmtCash(b.exp)}</span></div>
+            </div>
+            <p class="sub" style="margin-top:8px;color:var(--text)"><b>Daño:</b> ${b.dmg} · <b>Vel:</b> ${b.spd}<br>${b.tip}</p>
+          </div>
+        `).join('');
+      } else if (state.guideSub === 'weapons') {
+        body = WEAPONS.filter(w => w.name.toLowerCase().includes(q) || w.ammo.toLowerCase().includes(q)).map(w => `
+          <div class="card">
+            <div class="row">
+              <div><strong>${w.name}</strong><div class="sub">${w.cls} · Prof ${w.prof} · ${w.ammo}</div></div>
+              <button class="btn secondary" onclick="toggleCompare('${w.id}', true)">Comparar</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat"><label>DPS</label><span style="color:var(--amber)">${w.dps}</span></div>
+              <div class="stat"><label>DPH</label><span>${w.dph}</span></div>
+              <div class="stat"><label>Ref. Base</label><span style="color:var(--green)">$${fmtCash(w.price)}</span></div>
+            </div>
+          </div>
+        `).join('');
+      } else if (state.guideSub === 'locations') {
+        body = OUTPOSTS.filter(o => o.name.toLowerCase().includes(q)).map(o => `
+          <div class="card" style="border-color:${ZONE_COLORS[o.tier]}77">
+            <div class="row">
+              <strong>${o.name}</strong>
+              <span class="badge" style="color:${ZONE_COLORS[o.tier]}">X:${o.x} Y:${o.y} · ${ZONE_LABELS[o.tier]}</span>
+            </div>
+            <div class="sub" style="margin-top:4px">${o.lvl}</div>
+            <p style="font-size:13px;margin-top:6px">${o.route}</p>
+          </div>
+        `).join('');
+      } else {
+        body = `<h3>Misiones Difíciles Paso a Paso</h3>` + MISSIONS.map(m => {
+          const done = state.missions[m.id] || [];
+          const pct = Math.round((done.length / m.steps.length) * 100);
+          return `<div class="card">
+            <div class="row"><strong>${m.title}</strong><span class="badge" style="color:var(--green)">${done.length}/${m.steps.length}</span></div>
+            <div class="sub">${m.outpost} · ${m.diff} · ${m.reward}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--green)"></div></div>
+            <div style="margin-top:8px">
+              ${m.steps.map((s, i) => `
+                <label class="step-item">
+                  <input type="checkbox" ${done.includes(i) ? 'checked' : ''} onchange="toggleStep('${m.id}', ${i}, ${m.steps.length})">
+                  <span>${i+1}. ${s}</span>
+                </label>`).join('')}
+            </div>
+          </div>`;
+        }).join('') + `<h3 style="margin-top:8px">Ruta Rápida Lv 1 → 415</h3>` + LEVELING.map(l => `
+          <div class="card">
+            <div class="row"><span class="badge" style="color:var(--amber)">${l.rng}</span><span class="sub" style="color:var(--green);font-family:var(--mono)">${l.exp}</span></div>
+            <strong style="display:block;margin-top:6px">${l.op}</strong>
+            <p class="sub" style="margin-top:3px;color:var(--text)">${l.tip}</p>
+          </div>`).join('');
+      }
+
+      el.innerHTML = `
+        <div class="hero" style="cursor:pointer" onclick="switchTab('bossmap')">
+          <div class="row" style="justify-content:flex-start">
+            <span class="badge" style="color:var(--amber)">CICLO ${cyc.hour}</span>
+            <span class="badge" style="color:var(--crimson)">${activeCount} BOSSES ACTIVOS</span>
+          </div>
+          <h2>Enciclopedia de Fairview</h2>
+          <p class="sub">Toca aquí para abrir el BossMap horario interactivo →</p>
+        </div>
+        <div class="chips">
+          ${[['bosses','Jefes'],['weapons','Armas'],['locations','Outposts'],['tactics','Misiones y Nivel']].map(([k,l]) =>
+            `<button class="chip ${state.guideSub===k?'active':''}" onclick="state.guideSub='${k}';render()">${l}</button>`).join('')}
+        </div>
+        ${state.guideSub !== 'tactics' ? `<input placeholder="Buscar..." value="${state.search}" oninput="state.search=this.value;render()">` : ''}
+        <div class="stack">${body}</div>
+      `;
+    }
+
+    function renderMarket(el) {
+      const picks = state.compared.map(id => WEAPONS.find(w => w.id === id)).filter(Boolean);
+      const maxDps = Math.max(...picks.map(w => w.dps), 1);
+      const colors = ['#FF6B1A', '#34D399', '#FBBF24'];
+
+      el.innerHTML = `
+        <div class="chips">
+          <button class="chip ${state.marketMode==='compare'?'active':''}" onclick="state.marketMode='compare';render()">Comparador de Daño</button>
+          <button class="chip ${state.marketMode==='live'?'active':''}" onclick="state.marketMode='live';render()">Mercado (Reportes)</button>
+        </div>
+        ${state.marketMode === 'compare' ? `
+          <div class="card">
+            <strong>Selecciona hasta 3 armas</strong>
+            <div class="chips" style="margin-top:8px">
+              ${WEAPONS.map(w => `<button class="chip ${state.compared.includes(w.id)?'active':''}" onclick="toggleCompare('${w.id}', false)">${w.name}</button>`).join('')}
+            </div>
+            <div class="stack" style="margin-top:12px">
+              ${picks.map((w, i) => `
+                <div>
+                  <div class="row"><span>${w.name}</span><span style="font-family:var(--mono);color:${colors[i]}">${w.dps} DPS</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${(w.dps/maxDps)*100}%;background:${colors[i]}"></div></div>
+                </div>`).join('')}
+            </div>
+            <table>
+              <tr><th>Métrica</th>${picks.map(w => `<th>${w.name}</th>`).join('')}</tr>
+              <tr><td>Clase</td>${picks.map(w => `<td>${w.cls}</td>`).join('')}</tr>
+              <tr><td>DPS</td>${picks.map(w => `<td class="mono" style="color:var(--amber)">${w.dps}</td>`).join('')}</tr>
+              <tr><td>DPH</td>${picks.map(w => `<td class="mono">${w.dph}</td>`).join('')}</tr>
+              <tr><td>Crítico</td>${picks.map(w => `<td class="mono" style="color:var(--gold)">${w.crit}</td>`).join('')}</tr>
+              <tr><td>Cadencia</td>${picks.map(w => `<td class="mono">${w.rof}</td>`).join('')}</tr>
+              <tr><td>Knockback</td>${picks.map(w => `<td>${w.kb}</td>`).join('')}</tr>
+              <tr><td>Aggro</td>${picks.map(w => `<td style="color:var(--crimson)">${w.aggro}</td>`).join('')}</tr>
+              <tr><td>Ref. Base</td>${picks.map(w => `<td class="mono" style="color:var(--green)">$${fmtCash(w.price)}</td>`).join('')}</tr>
+            </table>
+          </div>
+        ` : `
+          <div class="card stack">
+            <strong>Reportar Precio (guardado localmente)</strong>
+            <div class="form-grid">
+              <select id="mktItem">${WEAPONS.map(w => `<option value="${w.name}">${w.name}</option>`).join('')}</select>
+              <input id="mktPrice" type="number" placeholder="Precio en $" />
+              <select id="mktOp">${OUTPOSTS.map(o => `<option>${o.name}</option>`).join('')}</select>
+              <select id="mktCond"><option value="GC">Godcrafted (GC)</option><option value="MC">Mastercraft (MC)</option><option value="STD">Estándar</option></select>
+            </div>
+            <button class="btn" onclick="addMarket()">Publicar Reporte</button>
+          </div>
+          <div class="stack">
+            ${state.marketReports.length ? state.marketReports.map((r, idx) => `
+              <div class="card row">
+                <div><strong>${r.item}</strong> <span class="badge" style="color:var(--gold)">${r.cond}</span><div class="sub">${r.op} · ${r.time}</div></div>
+                <div class="row"><strong style="font-family:var(--mono);color:var(--green)">$${fmtCash(r.price)}</strong>
+                <button class="btn danger" style="padding:4px 8px" onclick="delMarket(${idx})">✕</button></div>
+              </div>`).join('') : `<div class="card sub">Sin reportes aún. Agrega el primero arriba.</div>`}
+          </div>
+        `}
+      `;
+    }
+
+    function renderBossMap(el) {
+      const cyc = getCycle();
+      const { x, y } = state.selectedCell;
+      const tier = zoneAt(x, y);
+      const op = nearestOp(x, y);
+      const dir = relDir(op, x, y);
+      const active = state.spawns.filter(s => s.cycle === cyc.key && s.status === 'alive');
+
+      el.innerHTML = `
+        <div class="card" style="border-color:var(--amber)">
+          <div class="row">
+            <div><strong>BOSSMAP · CICLO ${cyc.hour}</strong><div class="sub">Reset automático cada hora exacta (:00 UTC)</div></div>
+            <strong id="bmTimer" style="font-family:var(--mono);font-size:22px;color:var(--amber)">${cyc.remText}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${cyc.pct}%;background:var(--amber)"></div></div>
+        </div>
+        <div class="card stack">
+          <div class="row">
+            <strong>Fairview Inner City (Toca una celda)</strong>
+            <span class="badge" style="color:${ZONE_COLORS[tier]}">(${x}, ${y}) · ${ZONE_LABELS[tier]}</span>
+          </div>
+          <div class="sub" style="font-family:var(--mono)">${dir}</div>
+          <div class="grid-wrap"><canvas id="bossCanvas" width="630" height="510"></canvas></div>
+          <div class="form-grid">
+            <select id="bmBoss">${BOSSES.map(b => `<option value="${b.name}">${b.name}</option>`).join('')}</select>
+            <select id="bmVar"><option value="flaming">Flaming</option><option value="normal">Normal</option><option value="mutant">Mutante</option></select>
+            <button class="btn" onclick="reportBoss()">Reportar en (${x},${y})</button>
+          </div>
+        </div>
+        <h3>Jefes Activos Esta Hora (${active.length})</h3>
+        <div class="stack">
+          ${active.length ? active.map(s => `
+            <div class="card row" style="border-color:${s.variant==='flaming'?'var(--amber)':'var(--crimson)'}">
+              <div>
+                <strong>${s.boss}</strong>
+                <span class="badge" style="color:${s.variant==='flaming'?'var(--amber)':'var(--crimson)'}">${s.variant}</span>
+                <div class="sub" style="font-family:var(--mono)">${s.dir} · Grid (${s.x}, ${s.y})</div>
+              </div>
+              <button class="btn secondary" onclick="clearBoss('${s.id}')">Abatido ✓</button>
+            </div>`).join('') : `<div class="card sub">No hay jefes reportados en el ciclo ${cyc.hour}. Toca el mapa para marcar uno.</div>`}
+        </div>
+      `;
+
+      const canvas = document.getElementById('bossCanvas');
+      const ctx = canvas.getContext('2d');
+      const cols = 21, rows = 17;
+      const cw = canvas.width / cols, ch = canvas.height / rows;
+      for (let gx = 0; gx < cols; gx++) {
+        for (let gy = 0; gy < rows; gy++) {
+          ctx.fillStyle = ZONE_COLORS[zoneAt(gx, gy)] + '44';
+          ctx.fillRect(gx*cw, gy*ch, cw, ch);
+          ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+          ctx.strokeRect(gx*cw, gy*ch, cw, ch);
+        }
+      }
+      ctx.strokeStyle = '#FF6B1A'; ctx.lineWidth = 3;
+      ctx.strokeRect(x*cw+1.5, y*ch+1.5, cw-3, ch-3);
+      OUTPOSTS.forEach(o => {
+        const ox = (o.x+0.18)*cw, oy = (o.y+0.18)*ch;
+        ctx.fillStyle = '#0E1012'; ctx.fillRect(ox, oy, cw*0.64, ch*0.64);
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, cw*0.64, ch*0.64);
+      });
+      active.forEach(s => {
+        const cx = (s.x+0.5)*cw, cy = (s.y+0.5)*ch;
+        ctx.beginPath(); ctx.arc(cx, cy, cw*0.36, 0, Math.PI*2);
+        ctx.fillStyle = s.variant==='flaming' ? '#FF6B1A' : s.variant==='mutant' ? '#FBBF24' : '#EF4444';
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, cw*0.13, 0, Math.PI*2);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      });
+      canvas.onclick = ev => {
+        const r = canvas.getBoundingClientRect();
+        const gx = Math.max(0, Math.min(20, Math.floor(((ev.clientX - r.left) / r.width) * cols)));
+        const gy = Math.max(0, Math.min(16, Math.floor(((ev.clientY - r.top) / r.height) * rows)));
+        state.selectedCell = { x: gx, y: gy };
+        render();
+      };
+    }
+
+    function renderCommunity(el) {
+      const msgs = state.messages.filter(m => m.ch === state.chatChannel);
+      el.innerHTML = `
+        <div class="notice">Modo HTML portable: los mensajes y alertas se guardan en este navegador (<b>localStorage</b>). Para chat multiusuario y sincronización en la nube en tiempo real usa la app Android de <b>DF Tactical</b>.</div>
+        <div class="chips">
+          <button class="chip ${state.commMode==='chat'?'active':''}" onclick="state.commMode='chat';render()">Chat Global</button>
+          <button class="chip ${state.commMode==='alerts'?'active':''}" onclick="state.commMode='alerts';render()">Alertas (${state.alerts.length})</button>
+        </div>
+        ${state.commMode === 'chat' ? `
+          <div class="chips">
+            ${['general','jefes','comercio','misiones'].map(c =>
+              `<button class="chip ${state.chatChannel===c?'active':''}" onclick="state.chatChannel='${c}';render()">#${c}</button>`).join('')}
+          </div>
+          <div class="stack">
+            ${msgs.length ? msgs.map(m => `<div class="card"><div class="row"><strong style="color:var(--amber)">${m.author}</strong><span class="sub">${m.time}</span></div><p style="margin-top:4px;font-size:13px">${m.text}</p></div>`).join('')
+              : `<div class="card sub">Canal #${state.chatChannel} vacío. Escribe tu primer mensaje.</div>`}
+          </div>
+          <div class="row">
+            <input id="chatTxt" placeholder="Mensaje en #${state.chatChannel}..." style="flex:1" onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="btn" onclick="sendMsg()">Enviar</button>
+          </div>
+        ` : `
+          <div class="card stack">
+            <strong>Nueva Alerta Táctica</strong>
+            <input id="altTitle" placeholder="Título (ej: Ataque en Secronom)">
+            <input id="altBody" placeholder="Detalles...">
+            <div class="form-grid">
+              <select id="altZone">${OUTPOSTS.map(o => `<option>${o.name}</option>`).join('')}</select>
+              <select id="altType"><option>Outpost Attack</option><option>Jefe</option><option>Mercado</option><option>Doble EXP</option></select>
+            </div>
+            <button class="btn" onclick="addAlert()">Transmitir Alerta</button>
+          </div>
+          <div class="stack">
+            ${state.alerts.length ? state.alerts.map((a, i) => `
+              <div class="card" style="border-color:var(--crimson)">
+                <div class="row"><span class="badge" style="color:var(--crimson)">${a.type} · ${a.zone}</span><button class="btn danger" style="padding:3px 7px" onclick="delAlert(${i})">✕</button></div>
+                <strong style="display:block;margin-top:6px">${a.title}</strong>
+                <p class="sub" style="color:var(--text);margin-top:2px">${a.body}</p>
+              </div>`).join('') : `<div class="card sub">Sin alertas activas.</div>`}
+          </div>
+        `}
+      `;
+    }
+
+    function renderProfile(el) {
+      const unlockedCount = ACHIEVEMENTS.filter(a => state.unlocked[a.id]).length;
+      const xp = ACHIEVEMENTS.filter(a => state.unlocked[a.id]).reduce((s, a) => s + a.xp, 0);
+      const rank = xp >= 1400 ? 'Comandante de Secronom' : xp >= 800 ? 'Veterano de Fairview' : xp >= 350 ? 'Explorador Táctico' : 'Recluta de Nastya';
+      const c = state.myChar || {};
+
+      el.innerHTML = `
+        <div class="card" style="border-color:var(--amber)">
+          <strong>${c.name || 'Sobreviviente'}</strong>
+          <div class="stats-grid">
+            <div class="stat"><label>Rango</label><span style="color:var(--amber);font-size:11px">${rank}</span></div>
+            <div class="stat"><label>XP Logros</label><span style="color:var(--gold)">${xp}</span></div>
+            <div class="stat"><label>Logros</label><span style="color:var(--green)">${unlockedCount}/${ACHIEVEMENTS.length}</span></div>
+          </div>
+        </div>
+        <div class="card stack">
+          <strong>Consultar Personaje por Nombre</strong>
+          <div class="row">
+            <input id="lookupName" placeholder="Nombre exacto en Dead Frontier" style="flex:1">
+            <button class="btn" onclick="lookupChar()">Buscar</button>
+          </div>
+          ${state.lookupRes ? `<div class="sub" style="color:var(--text)">${state.lookupRes}</div>` : ''}
+        </div>
+        <div class="card stack">
+          <strong>Mi Ficha de Personaje DF</strong>
+          <div class="form-grid">
+            <input id="cName" placeholder="Nombre *" value="${c.name||''}">
+            <input id="cLvl" type="number" placeholder="Nivel (1-415)" value="${c.lvl||'120'}">
+            <input id="cProf" placeholder="Profesión" value="${c.prof||'Soldier'}">
+            <input id="cWpn" placeholder="Arma principal" value="${c.wpn||'Wraith Cannon'}">
+          </div>
+          <button class="btn" onclick="saveChar()">Guardar Ficha</button>
+        </div>
+        <h3>Logros Desbloqueables</h3>
+        <div class="stack">
+          ${ACHIEVEMENTS.map(a => {
+            const ok = !!state.unlocked[a.id];
+            return `<div class="card row" style="border-color:${ok?'var(--green)':'var(--border)'}">
+              <div>
+                <strong style="color:${ok?'var(--green)':'var(--text)'}">${ok?'✓ ':'🔒 '}${a.title}</strong>
+                <div class="sub">${a.desc}</div>
+              </div>
+              <div class="row">
+                <span class="badge" style="color:${ok?'var(--green)':'var(--gold)'}">+${a.xp} XP</span>
+                ${!ok && a.manual ? `<button class="btn secondary" style="padding:4px 8px" onclick="unlock('${a.id}');render()">Reclamar</button>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      render();
+    }
+    window.switchTab = switchTab;
+    window.toggleCompare = (id, jump) => {
+      const i = state.compared.indexOf(id);
+      if (i >= 0) { if (state.compared.length > 1) state.compared.splice(i, 1); }
+      else { if (state.compared.length >= 3) state.compared.shift(); state.compared.push(id); }
+      unlock('analyst');
+      if (jump) { state.marketMode = 'compare'; switchTab('market'); } else render();
+    };
+    window.toggleStep = (mid, idx, total) => {
+      const arr = new Set(state.missions[mid] || []);
+      if (arr.has(idx)) arr.delete(idx); else arr.add(idx);
+      state.missions[mid] = [...arr];
+      store.set('missions', state.missions);
+      if (arr.size >= total) unlock('mission');
+      render();
+    };
+    window.addMarket = () => {
+      const item = document.getElementById('mktItem').value;
+      const price = Number(document.getElementById('mktPrice').value);
+      if (!price || price <= 0) return toast('Ingresa un precio válido');
+      state.marketReports.unshift({
+        item, price,
+        op: document.getElementById('mktOp').value,
+        cond: document.getElementById('mktCond').value,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      store.set('market', state.marketReports);
+      unlock('broker'); render();
+    };
+    window.delMarket = i => { state.marketReports.splice(i, 1); store.set('market', state.marketReports); render(); };
+    window.reportBoss = () => {
+      const cyc = getCycle();
+      const { x, y } = state.selectedCell;
+      const boss = document.getElementById('bmBoss').value;
+      const variant = document.getElementById('bmVar').value;
+      const dir = relDir(nearestOp(x, y), x, y);
+      state.spawns.unshift({ id: String(Date.now()), cycle: cyc.key, boss, variant, x, y, dir, status: 'alive' });
+      store.set('spawns', state.spawns);
+      unlock('boss_scout'); toast(`${boss} reportado en (${x},${y})`); render();
+    };
+    window.clearBoss = id => {
+      const s = state.spawns.find(item => item.id === id);
+      if (s) s.status = 'cleared';
+      store.set('spawns', state.spawns); render();
+    };
+    window.sendMsg = () => {
+      const inp = document.getElementById('chatTxt');
+      const text = inp.value.trim(); if (!text) return;
+      state.messages.push({
+        ch: state.chatChannel,
+        author: state.myChar?.name || 'Sobreviviente',
+        text: text.replace(/</g, '&lt;'),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      store.set('chat', state.messages);
+      unlock('voice'); render();
+    };
+    window.addAlert = () => {
+      const title = document.getElementById('altTitle').value.trim();
+      const body = document.getElementById('altBody').value.trim();
+      if (title.length < 3) return toast('Escribe un título');
+      state.alerts.unshift({
+        title: title.replace(/</g, '&lt;'),
+        body: body.replace(/</g, '&lt;'),
+        zone: document.getElementById('altZone').value,
+        type: document.getElementById('altType').value
+      });
+      store.set('alerts', state.alerts);
+      unlock('sentinel'); render();
+    };
+    window.delAlert = i => { state.alerts.splice(i, 1); store.set('alerts', state.alerts); render(); };
+    window.saveChar = () => {
+      const name = document.getElementById('cName').value.trim();
+      if (name.length < 2) return toast('Nombre mínimo 2 caracteres');
+      state.myChar = {
+        name,
+        lvl: Math.max(1, Math.min(415, Number(document.getElementById('cLvl').value) || 1)),
+        prof: document.getElementById('cProf').value.trim() || 'Soldier',
+        wpn: document.getElementById('cWpn').value.trim() || 'Wraith Cannon'
+      };
+      store.set('char', state.myChar);
+      unlock('profile'); toast('Ficha guardada'); render();
+    };
+    window.lookupChar = () => {
+      const q = document.getElementById('lookupName').value.trim();
+      if (q.length < 2) return;
+      if (state.myChar && state.myChar.name.toLowerCase() === q.toLowerCase()) {
+        state.lookupRes = `<b>${state.myChar.name}</b> · Nivel ${state.myChar.lvl} · ${state.myChar.prof} · Arma: ${state.myChar.wpn}`;
+      } else {
+        const url = `https://www.dfprofiler.com/profile/view?username=${encodeURIComponent(q)}`;
+        state.lookupRes = `No guardado localmente. <a href="${url}" target="_blank" rel="noopener" style="color:var(--amber)">Abrir perfil público de "${q.replace(/</g,'&lt;')}" en DFProfiler →</a>`;
+      }
+      render();
+    };
+
+    function render() {
+      const el = document.getElementById('app');
+      if (state.tab === 'guides') renderGuides(el);
+      else if (state.tab === 'market') renderMarket(el);
+      else if (state.tab === 'bossmap') renderBossMap(el);
+      else if (state.tab === 'community') renderCommunity(el);
+      else renderProfile(el);
+    }
+
+    document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    setInterval(() => {
+      const c = getCycle();
+      document.getElementById('hdrTimer').textContent = c.remText + ' UTC';
+      const bm = document.getElementById('bmTimer');
+      if (bm) bm.textContent = c.remText;
+    }, 1000);
+    render();
+  </script>
+</body>
+</html>
