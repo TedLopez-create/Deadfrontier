@@ -1,0 +1,6 @@
+{
+  "name": "DF Tactical",
+  "description": "Guía táctica de Dead Frontier Online con jefes, armas, comparador de daño, mercado en tiempo real, mapa interactivo, búsqueda de perfil, chat global, alertas y logros.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

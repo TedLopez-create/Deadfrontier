@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">DF Tactical</string>
+    <string name="app_tagline">Terminal táctica de Fairview · Dead Frontier Online</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="sign_in_subtitle">Inicia sesión para sincronizar el BossMap horario, chat global, precios en vivo, alertas y logros desbloqueables.</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="nav_guides">Guía</string>
+    <string name="nav_market">Mercado</string>
+    <string name="nav_bossmap">BossMap</string>
+    <string name="nav_community">Comunidad</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="notif_channel_name">Alertas de Fairview</string>
+    <string name="notif_channel_desc">Notificaciones en tiempo real de ataques a outposts, jefes, eventos especiales y cambios en el mercado.</string>
+    <string name="error_generic">Ocurrió un error al sincronizar datos. Intenta nuevamente.</string>
+</resources>

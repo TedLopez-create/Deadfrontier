@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated survivor settings, linked DF character name, and alert preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Public handle shown in global chat." },
+        "dfCharacterName": { "type": "string", "description": "Linked Dead Frontier in-game character name." },
+        "preferredOutpost": { "type": "string", "description": "Preferred survivor outpost." },
+        "achievementPoints": { "type": "integer", "description": "Total earned achievement XP." },
+        "notifyOutpost": { "type": "boolean", "description": "Enable outpost attack alerts." },
+        "notifyBoss": { "type": "boolean", "description": "Enable boss sighting alerts." },
+        "notifyMarket": { "type": "boolean", "description": "Enable market change alerts." },
+        "notifyEvents": { "type": "boolean", "description": "Enable special event alerts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "preferredOutpost", "achievementPoints", "notifyOutpost", "notifyBoss", "notifyMarket", "notifyEvents", "createdAt", "updatedAt"]
+    },
+    "UserAchievement": {
+      "title": "UserAchievement",
+      "description": "Per-user unlockable achievement progress and completion status.",
+      "type": "object",
+      "properties": {
+        "achievementId": { "type": "string", "description": "Catalog identifier for the achievement." },
+        "progress": { "type": "integer", "description": "Current progress count." },
+        "target": { "type": "integer", "description": "Target count required to unlock." },
+        "unlocked": { "type": "boolean", "description": "Whether the achievement has been unlocked." },
+        "xpReward": { "type": "integer", "description": "XP awarded when unlocked." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["achievementId", "progress", "target", "unlocked", "xpReward", "createdAt", "updatedAt"]
+    },
+    "MissionProgress": {
+      "title": "MissionProgress",
+      "description": "Per-user step checklist completion for difficult Dead Frontier missions.",
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string", "description": "Mission guide identifier." },
+        "completedSteps": { "type": "array", "description": "List of completed step indices (max 20)." },
+        "completed": { "type": "boolean", "description": "Whether all mission steps are done." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["missionId", "completedSteps", "completed", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time global chat message partitioned by tactical channel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Author Firebase Auth UID." },
+        "authorName": { "type": "string", "description": "Author display handle." },
+        "channel": { "type": "string", "enum": ["general", "comercio", "jefes", "misiones"], "description": "Chat channel." },
+        "text": { "type": "string", "description": "Message body text (1-300 chars)." },
+        "outpostTag": { "type": "string", "description": "Optional outpost tag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "authorName", "channel", "text", "createdAt"]
+    },
+    "MarketReport": {
+      "title": "MarketReport",
+      "description": "Live community-reported Dead Frontier marketplace price listing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporter Firebase Auth UID." },
+        "reporterName": { "type": "string", "description": "Reporter display handle." },
+        "itemId": { "type": "string", "description": "Catalog weapon or item identifier." },
+        "itemName": { "type": "string", "description": "Item display name." },
+        "category": { "type": "string", "enum": ["weapon", "armour", "implant", "ammo", "med", "food"], "description": "Item category." },
+        "price": { "type": "integer", "description": "Reported market price in DF dollars." },
+        "outpost": { "type": "string", "description": "Outpost marketplace name." },
+        "condition": { "type": "string", "enum": ["std", "mc", "gc"], "description": "Craft quality: Standard, Mastercrafted, Godcrafted." },
+        "status": { "type": "string", "enum": ["active", "archived"], "description": "Listing status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "reporterName", "itemId", "itemName", "category", "price", "outpost", "condition", "status", "createdAt"]
+    },
+    "AlertEvent": {
+      "title": "AlertEvent",
+      "description": "Live event, outpost attack, boss sighting, or market spike alert.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporter Firebase Auth UID." },
+        "authorName": { "type": "string", "description": "Reporter display handle." },
+        "title": { "type": "string", "description": "Alert headline." },
+        "body": { "type": "string", "description": "Alert tactical details." },
+        "alertType": { "type": "string", "enum": ["outpost_attack", "boss_sighting", "market_alert", "double_xp", "event"], "description": "Category of alert." },
+        "zone": { "type": "string", "description": "Fairview zone or outpost location." },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"], "description": "Threat or priority level." },
+        "active": { "type": "boolean", "description": "Whether alert is currently active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "authorName", "title", "body", "alertType", "zone", "severity", "active", "createdAt"]
+    },
+    "CharacterProfile": {
+      "title": "CharacterProfile",
+      "description": "Public community-registered Dead Frontier character sheet searchable by name (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "characterName": { "type": "string", "description": "Exact in-game character name." },
+        "nameLower": { "type": "string", "description": "Lowercase normalized character name for case-insensitive search." },
+        "level": { "type": "integer", "description": "Character level (1-415)." },
+        "profession": { "type": "string", "description": "In-game profession class." },
+        "outpost": { "type": "string", "description": "Current home outpost." },
+        "clan": { "type": "string", "description": "Optional clan name." },
+        "primaryWeapon": { "type": "string", "description": "Primary equipped weapon." },
+        "armour": { "type": "string", "description": "Equipped armour." },
+        "weeklyTs": { "type": "integer", "description": "Optional weekly Top Survivor EXP." },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Public directory marker." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "characterName", "nameLower", "level", "profession", "outpost", "primaryWeapon", "armour", "visibility", "createdAt", "updatedAt"]
+    },
+    "BossSpawn": {
+      "title": "BossSpawn",
+      "description": "Hourly Fairview BossMap spawn sighting reported by authenticated survivors.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporter Firebase Auth UID." },
+        "reporterName": { "type": "string", "description": "Reporter handle." },
+        "cycleKey": { "type": "string", "description": "UTC hourly cycle key (YYYY-MM-DD-HH)." },
+        "bossId": { "type": "string", "description": "Catalog boss identifier." },
+        "bossName": { "type": "string", "description": "Boss display name." },
+        "variant": { "type": "string", "enum": ["normal", "flaming", "mutant"], "description": "Boss mutation variant." },
+        "gridX": { "type": "integer", "description": "Fairview grid X coordinate (0-20)." },
+        "gridY": { "type": "integer", "description": "Fairview grid Y coordinate (0-16)." },
+        "zoneTier": { "type": "string", "enum": ["yellow", "orange", "red", "black", "wasteland"], "description": "Zone threat tier." },
+        "nearestOutpost": { "type": "string", "description": "Nearest safe outpost." },
+        "directions": { "type": "string", "description": "Relative directions from outpost (e.g. 2E 3S)." },
+        "status": { "type": "string", "enum": ["alive", "cleared"], "description": "Current spawn status for this hour." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "reporterName", "cycleKey", "bossId", "bossName", "variant", "gridX", "gridY", "zoneTier", "nearestOutpost", "directions", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private survivor preferences and linked character settings."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/UserAchievement" },
+      "description": "Unlocked and in-progress achievements scoped to a user."
+    },
+    "/users/{userId}/mission_progress/{missionId}": {
+      "schema": { "$ref": "#/entities/MissionProgress" },
+      "description": "Step-by-step mission guide checklist completion scoped to a user."
+    },
+    "/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Global real-time survivor chat messages grouped by channel."
+    },
+    "/market_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/MarketReport" },
+      "description": "Real-time community marketplace price reports."
+    },
+    "/alert_events/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertEvent" },
+      "description": "Real-time special event, boss sighting, outpost attack, and market alerts."
+    },
+    "/character_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CharacterProfile" },
+      "description": "Public community-registered Dead Frontier character cards searchable by name."
+    },
+    "/boss_spawns/{spawnId}": {
+      "schema": { "$ref": "#/entities/BossSpawn" },
+      "description": "Real-time hourly Fairview BossMap spawn reports partitioned by UTC hour cycleKey."
+    }
+  }
+}

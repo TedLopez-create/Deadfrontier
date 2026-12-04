@@ -1,0 +1,297 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             (!('dfCharacterName' in data) || data.dfCharacterName == null || (data.dfCharacterName is string && data.dfCharacterName.size() <= 40)) &&
+             data.preferredOutpost is string && data.preferredOutpost.size() >= 1 && data.preferredOutpost.size() <= 50 &&
+             data.achievementPoints is int && data.achievementPoints >= 0 && data.achievementPoints <= 1000000 &&
+             data.notifyOutpost is bool &&
+             data.notifyBoss is bool &&
+             data.notifyMarket is bool &&
+             data.notifyEvents is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserAchievement(data) {
+      return data.achievementId is string && isValidId(data.achievementId) &&
+             data.progress is int && data.progress >= 0 && data.progress <= 100000 &&
+             data.target is int && data.target >= 1 && data.target <= 100000 &&
+             data.unlocked is bool &&
+             data.xpReward is int && data.xpReward >= 0 && data.xpReward <= 50000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMissionProgress(data) {
+      return data.missionId is string && isValidId(data.missionId) &&
+             data.completedSteps is list && data.completedSteps.size() <= 20 &&
+             (data.completedSteps.size() == 0 || data.completedSteps[0] is int) &&
+             data.completed is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.channel is string && data.channel in ['general', 'comercio', 'jefes', 'misiones'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+             (!('outpostTag' in data) || data.outpostTag == null || (data.outpostTag is string && data.outpostTag.size() <= 40)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidMarketReport(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 40 &&
+             data.itemId is string && isValidId(data.itemId) &&
+             data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80 &&
+             data.category is string && data.category in ['weapon', 'armour', 'implant', 'ammo', 'med', 'food'] &&
+             data.price is int && data.price >= 1 && data.price <= 2000000000 &&
+             data.outpost is string && data.outpost.size() >= 1 && data.outpost.size() <= 50 &&
+             data.condition is string && data.condition in ['std', 'mc', 'gc'] &&
+             data.status is string && data.status in ['active', 'archived'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAlertEvent(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 80 &&
+             data.body is string && data.body.size() >= 3 && data.body.size() <= 280 &&
+             data.alertType is string && data.alertType in ['outpost_attack', 'boss_sighting', 'market_alert', 'double_xp', 'event'] &&
+             data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 60 &&
+             data.severity is string && data.severity in ['low', 'medium', 'high', 'critical'] &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCharacterProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.characterName is string && data.characterName.size() >= 2 && data.characterName.size() <= 32 &&
+             data.nameLower is string && data.nameLower.size() >= 2 && data.nameLower.size() <= 32 &&
+             data.level is int && data.level >= 1 && data.level <= 415 &&
+             data.profession is string && data.profession.size() >= 2 && data.profession.size() <= 40 &&
+             data.outpost is string && data.outpost.size() >= 2 && data.outpost.size() <= 50 &&
+             (!('clan' in data) || data.clan == null || (data.clan is string && data.clan.size() <= 40)) &&
+             data.primaryWeapon is string && data.primaryWeapon.size() >= 1 && data.primaryWeapon.size() <= 60 &&
+             data.armour is string && data.armour.size() >= 1 && data.armour.size() <= 60 &&
+             (!('weeklyTs' in data) || data.weeklyTs == null || (data.weeklyTs is int && data.weeklyTs >= 0 && data.weeklyTs <= 2000000000)) &&
+             data.visibility is string && data.visibility == 'public' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBossSpawn(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 40 &&
+             data.cycleKey is string && data.cycleKey.size() == 13 && data.cycleKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}$') &&
+             data.bossId is string && isValidId(data.bossId) &&
+             data.bossName is string && data.bossName.size() >= 2 && data.bossName.size() <= 60 &&
+             data.variant is string && data.variant in ['normal', 'flaming', 'mutant'] &&
+             data.gridX is int && data.gridX >= 0 && data.gridX <= 20 &&
+             data.gridY is int && data.gridY >= 0 && data.gridY <= 16 &&
+             data.zoneTier is string && data.zoneTier in ['yellow', 'orange', 'red', 'black', 'wasteland'] &&
+             data.nearestOutpost is string && data.nearestOutpost.size() >= 2 && data.nearestOutpost.size() <= 50 &&
+             data.directions is string && data.directions.size() >= 1 && data.directions.size() <= 60 &&
+             data.status is string && data.status in ['alive', 'cleared'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- USER PRIVATE DOCUMENTS & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredOutpost', 'achievementPoints', 'notifyOutpost', 'notifyBoss', 'notifyMarket', 'notifyEvents', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'dfCharacterName', 'preferredOutpost', 'achievementPoints', 'notifyOutpost', 'notifyBoss', 'notifyMarket', 'notifyEvents', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'dfCharacterName', 'preferredOutpost', 'achievementPoints', 'notifyOutpost', 'notifyBoss', 'notifyMarket', 'notifyEvents', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /achievements/{achievementId} {
+        allow get: if isOwner(userId) && isValidId(achievementId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(achievementId) &&
+                         incoming().achievementId == achievementId &&
+                         incoming().keys().hasAll(['achievementId', 'progress', 'target', 'unlocked', 'xpReward', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['achievementId', 'progress', 'target', 'unlocked', 'xpReward', 'createdAt', 'updatedAt']) &&
+                         isValidUserAchievement(incoming());
+
+        allow update: if isOwner(userId) && isValidId(achievementId) &&
+                         isValidUserAchievement(incoming()) &&
+                         incoming().achievementId == existing().achievementId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progress', 'unlocked', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(achievementId);
+      }
+
+      match /mission_progress/{missionId} {
+        allow get: if isOwner(userId) && isValidId(missionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(missionId) &&
+                         incoming().missionId == missionId &&
+                         incoming().keys().hasAll(['missionId', 'completedSteps', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['missionId', 'completedSteps', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidMissionProgress(incoming());
+
+        allow update: if isOwner(userId) && isValidId(missionId) &&
+                         isValidMissionProgress(incoming()) &&
+                         incoming().missionId == existing().missionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completedSteps', 'completed', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(missionId);
+      }
+    }
+
+    // --- GLOBAL CHAT CHANNELS ---
+    match /chat_messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) &&
+                    existing().channel in ['general', 'comercio', 'jefes', 'misiones'];
+      allow list: if isSignedIn() &&
+                     existing().channel in ['general', 'comercio', 'jefes', 'misiones'];
+
+      allow create: if isSignedIn() && isValidId(messageId) &&
+                       incoming().keys().hasAll(['userId', 'authorName', 'channel', 'text', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'authorName', 'channel', 'text', 'outpostTag', 'createdAt']) &&
+                       isValidChatMessage(incoming());
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() && isValidId(messageId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    // --- REAL-TIME MARKET PRICE REPORTS ---
+    match /market_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && existing().status == 'active';
+      allow list: if isSignedIn() && existing().status == 'active';
+
+      allow create: if isSignedIn() && isValidId(reportId) &&
+                       incoming().status == 'active' &&
+                       incoming().keys().hasAll(['userId', 'reporterName', 'itemId', 'itemName', 'category', 'price', 'outpost', 'condition', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'reporterName', 'itemId', 'itemName', 'category', 'price', 'outpost', 'condition', 'status', 'createdAt']) &&
+                       isValidMarketReport(incoming());
+
+      allow update: if isSignedIn() && isValidId(reportId) &&
+                       isValidMarketReport(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['price', 'status']);
+
+      allow delete: if isSignedIn() && isValidId(reportId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    // --- LIVE EVENT & MARKET ALERTS ---
+    match /alert_events/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId) && existing().active == true;
+      allow list: if isSignedIn() && existing().active == true;
+
+      allow create: if isSignedIn() && isValidId(alertId) &&
+                       incoming().active == true &&
+                       incoming().keys().hasAll(['userId', 'authorName', 'title', 'body', 'alertType', 'zone', 'severity', 'active', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'authorName', 'title', 'body', 'alertType', 'zone', 'severity', 'active', 'createdAt']) &&
+                       isValidAlertEvent(incoming());
+
+      allow update: if isSignedIn() && isValidId(alertId) &&
+                       isValidAlertEvent(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['active']);
+
+      allow delete: if isSignedIn() && isValidId(alertId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    // --- PUBLIC COMMUNITY CHARACTER DIRECTORY (NO PII) ---
+    match /character_profiles/{profileId} {
+      allow get: if isSignedIn() && isValidId(profileId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isSignedIn() && isValidId(profileId) &&
+                       incoming().keys().hasAll(['userId', 'characterName', 'nameLower', 'level', 'profession', 'outpost', 'primaryWeapon', 'armour', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'characterName', 'nameLower', 'level', 'profession', 'outpost', 'clan', 'primaryWeapon', 'armour', 'weeklyTs', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidCharacterProfile(incoming());
+
+      allow update: if isSignedIn() && isValidId(profileId) &&
+                       isValidCharacterProfile(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['characterName', 'nameLower', 'level', 'profession', 'outpost', 'clan', 'primaryWeapon', 'armour', 'weeklyTs', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(profileId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    // --- HOURLY BOSSMAP SPAWNS ---
+    match /boss_spawns/{spawnId} {
+      allow get: if isSignedIn() && isValidId(spawnId) && existing().status in ['alive', 'cleared'];
+      allow list: if isSignedIn() && existing().status in ['alive', 'cleared'];
+
+      allow create: if isSignedIn() && isValidId(spawnId) &&
+                       incoming().status == 'alive' &&
+                       incoming().keys().hasAll(['userId', 'reporterName', 'cycleKey', 'bossId', 'bossName', 'variant', 'gridX', 'gridY', 'zoneTier', 'nearestOutpost', 'directions', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'reporterName', 'cycleKey', 'bossId', 'bossName', 'variant', 'gridX', 'gridY', 'zoneTier', 'nearestOutpost', 'directions', 'status', 'createdAt']) &&
+                       isValidBossSpawn(incoming());
+
+      allow update: if isSignedIn() && isValidId(spawnId) &&
+                       isValidBossSpawn(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isSignedIn() && isValidId(spawnId) &&
+                       existing().userId == request.auth.uid;
+    }
+  }
+}
